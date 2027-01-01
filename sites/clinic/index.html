@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#f5f2ea" />
+    <meta name="format-detection" content="telephone=no" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="诊间" />
+    <meta
+      name="description"
+      content="中医门诊跟诊记录、历次就诊对照与课后复盘工具"
+    />
+    <title>诊间 · 中医跟诊学习台</title>
+    <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar" id="topbar">
+        <div class="brand-wrap">
+          <button class="button secondary compact" id="sidebarToggle" aria-label="旧病例：打开病例列表" aria-expanded="false" aria-controls="sidebar">
+            旧病例
+          </button>
+          <a class="brand" href="#" id="brandHome" aria-label="回到当前病例">
+            <span class="brand-mark" aria-hidden="true">诊</span>
+            <strong>诊间</strong>
+          </a>
+        </div>
+
+        <nav class="workflow-nav is-hidden" id="workflowNav" hidden aria-label="记录区快速跳转，可任意顺序填写">
+          <button type="button" class="workflow-step is-active" data-step="1" aria-controls="observationSection">病史</button>
+          <button type="button" class="workflow-step" data-step="2" aria-controls="inquirySection">四诊检查</button>
+          <button type="button" class="workflow-step" data-step="3" aria-controls="reasoningSection">辨证处置</button>
+        </nav>
+
+        <div class="top-actions"><details class="utility-menu"><summary>更多</summary><div class="utility-content"><button class="button secondary compact" id="installButton" aria-label="安装到 iPad 主屏幕">安装</button><button class="button secondary compact" id="openExportButton" aria-label="备份与导出">备份</button></div></details>
+          
+          <button class="button secondary compact is-hidden" id="captureShortcutButton" hidden>随手记</button>
+          
+          <button class="button primary compact" id="newCaseButton" aria-label="新建病例">＋ 新建</button>
+        </div>
+      </header>
+
+      <div class="update-banner is-hidden" id="updateBanner" role="status">新版本已准备好 <button type="button" id="applyUpdate">保存后更新</button></div>
+      <div class="workspace">
+        <aside class="sidebar" id="sidebar" hidden>
+          <div class="sidebar-head">
+            <div>
+              <h2>病例</h2>
+            </div>
+            <button class="icon-button" id="sidebarClose" aria-label="关闭病例列表">×</button>
+          </div>
+
+          <label class="search-box">
+            <span aria-hidden="true">⌕</span>
+            <input id="caseSearch" type="search" placeholder="搜索患者编号、姓名、病例编号" />
+          </label>
+
+          <div class="case-filters" role="group" aria-label="筛选病例">
+            <button class="filter-chip is-active" data-filter="all">全部</button>
+            <button class="filter-chip" data-filter="draft">跟诊中</button>
+            <button class="filter-chip" data-filter="review">待复盘</button>
+            <button class="filter-chip" data-filter="done">已完成</button>
+          </div>
+
+          <div class="case-list" id="caseList" aria-live="polite"></div>
+
+          <div class="sidebar-foot">
+            <div class="storage-summary"><span>本机保存</span><strong id="caseCount">0 例</strong></div>
+            <p>仅存于此浏览器，请定期备份。</p>
+            <p class="app-version">八栏精简版 v18 · 抬笔兼容修复</p><p id="offlineState" role="status">离线资源准备中</p>
+          </div>
+        </aside>
+
+        <div class="sidebar-scrim" id="sidebarScrim"></div>
+
+        <main class="main" id="mainContent">
+          <section class="welcome-view" id="welcomeView">
+            <h1>开始跟诊记录</h1>
+            <p class="welcome-copy">七栏文字记录，方药直接手写。</p>
+            <button class="button primary" id="welcomeNewCase">新建病例</button>
+          </section>
+
+          <section class="case-view is-hidden" id="caseView">
+            <div class="case-header">
+              <div class="case-title-block">
+                <div class="case-title-row">
+                  <input
+                    class="case-id-input"
+                    id="caseId"
+                    aria-label="本次病例编号"
+                    autocomplete="off"
+                    spellcheck="false"
+                  />
+                  <span class="autosave-state" id="autosaveState" role="status" aria-live="polite">已保存</span>
+                </div>
+              </div>
+
+              <div class="case-meta-actions">
+                
+                <label class="date-label">
+                  <input type="date" id="visitDate" aria-label="跟诊日期" />
+                </label>
+                
+                <button class="more-button" id="caseMenuButton" aria-label="病例更多操作">•••</button>
+                <div class="popover is-hidden" id="caseMenu"><button class="button secondary compact" id="completeCaseButton">完成记录</button><label class="select-label">
+                  <select id="caseStatus" aria-label="病例状态">
+                    <option value="draft">跟诊中</option>
+                    <option value="review">待复盘</option>
+                    <option value="done">已完成</option>
+                  </select>
+                </label><button type="button" class="button secondary compact" id="newFollowupButton">＋ 新增复诊</button><button type="button" class="button secondary compact" id="compareCasesButton">前后病例对照</button>
+                  <button id="duplicateCaseButton">复制本次就诊（同一患者）</button>
+                  <button id="copyMarkdownButton">复制 Markdown</button>
+                  <button class="danger-text" id="deleteCaseButton">删除此病例</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="privacy-warning is-hidden" id="privacyStatus" role="status" aria-live="polite"><span id="privacyStatusText"></span></div>
+
+              <div class="patient-basics" aria-label="基本信息">
+                <label><span>患者编号</span><input data-field="patientId" placeholder="同一患者沿用编号" autocomplete="off" /></label>
+                <label><span>姓名</span><input data-field="patientName" placeholder="可选，也可填代称" autocomplete="off" /></label>
+                <label><span>性别</span><input data-field="patientSex" list="sexOptions" placeholder="未记" autocomplete="off" /></label>
+                <label><span>年龄</span><input data-field="patientAge" placeholder="岁／月" autocomplete="off" /></label>
+                <label><span>职业</span><input data-field="occupation" placeholder="可选" autocomplete="off" /></label>
+                <label><span>诊次</span><input data-field="visitType" list="visitOptions" placeholder="初诊／复诊" autocomplete="off" /></label>
+                <datalist id="sexOptions"><option value="男"></option><option value="女"></option><option value="未详"></option></datalist>
+                <datalist id="visitOptions"><option value="初诊"></option><option value="复诊"></option></datalist>
+              </div>
+            <div class="patient-actions" hidden>
+              <span id="patientVisitSummary">每次就诊分别保存</span>
+              
+              
+            </div>
+            <div class="editor-mode-switch" id="legacyInkSwitch" role="group" aria-label="旧手写页" hidden>
+              <button type="button" data-input-mode="prescription" class="is-active" aria-pressed="true" aria-controls="caseForm">返回简表</button>
+              <button type="button" data-input-mode="ink" aria-pressed="false" aria-controls="inkPanel">查看旧手写页</button>
+            </div>
+            <div id="legacyInkHost"></div>
+
+<form id="caseForm" autocomplete="off" novalidate>
+<section class="form-step" data-step-panel="1" id="observationSection" tabindex="-1"><div class="record-sheet"><label class="record-row"><span>主诉</span><textarea data-field="chiefComplaint" rows="1" placeholder="主要不适＋持续时间"></textarea></label><label class="record-row"><span>现病史</span><textarea data-field="presentIllness" rows="2" placeholder="病程、诊疗经过；复诊记本次变化"></textarea></label></div></section>
+<section class="form-step" data-step-panel="2" id="inquirySection" tabindex="-1"><div class="record-sheet"><label class="record-row"><span>四诊资料</span><textarea data-field="fourExamination" rows="2" placeholder="望闻、寒热、饮食二便、睡眠、舌象、脉象及相关检查"></textarea></label><div id="legacyExamNotes" class="legacy-exam-notes" hidden></div><label class="record-row"><span>既往史</span><textarea data-field="history" rows="1" placeholder="相关疾病、用药及过敏"></textarea></label><label class="record-row"><span>家族史</span><textarea data-field="familyHistory" rows="1" placeholder="相关家族疾病；未问可留空"></textarea></label></div></section>
+<section class="form-step" data-step-panel="3" id="reasoningSection" tabindex="-1"><div class="record-sheet"><label class="record-row"><span>中医辨证</span><textarea data-field="teacherDiagnosis" rows="1" placeholder="按老师原话记录病名、证候或病机"></textarea></label><label class="record-row"><span>治法</span><textarea data-field="treatmentPrinciple" rows="1" placeholder="治则治法"></textarea></label><div class="prescription-record" id="prescriptionRecord"><h3>方药／治疗</h3>
+    <details id="legacyPrescriptionText" class="record-details" hidden><summary>原有方药文字</summary><label class="rx-text-label"><span class="sr-only">方药文字记录</span><textarea data-field="prescription" rows="2" placeholder="可打字、在下方手写，或插入处方图片；剂数服法一并记录"></textarea></label></details>
+    <div id="legacyPrescriptionNotes" class="legacy-exam-notes" hidden></div>
+    <details class="rx-attachments"><summary>处方图片</summary><div class="rx-media-actions"><label class="button secondary compact rx-upload">＋ 插入图片<input type="file" id="prescriptionImageInput" accept="image/*" multiple /></label><span id="rxImageStatus" role="status"></span></div>
+    <div id="prescriptionImages" class="rx-images"></div></details>
+    <div id="prescriptionInkHost">            <section class="ink-panel is-hidden" id="inkPanel" aria-label="病例手写画布">
+              <nav class="ink-template-nav" aria-label="手写栏目，可按任意顺序记录">
+                <button type="button" data-ink-template="clinic-history-v1" aria-pressed="true" aria-controls="inkStage">科室模板 · 病史四诊</button>
+                <button type="button" data-ink-template="clinic-plan-v1" aria-pressed="false" aria-controls="inkStage">科室模板 · 辨证方药</button>
+                <button type="button" data-ink-template="history-v1" aria-pressed="false" aria-controls="inkStage">旧版病史</button>
+                <button type="button" data-ink-template="exam-v1" aria-pressed="false" aria-controls="inkStage">旧版四诊</button>
+                <button type="button" data-ink-template="plan-v1" aria-pressed="false" aria-controls="inkStage">旧版辨证</button>
+              </nav>
+              <div class="ink-toolbar" role="toolbar" aria-label="手写工具">
+                <div class="ink-tools">
+                  <button type="button" data-ink-tool="pen" class="is-active" aria-pressed="true">画笔</button>
+                  <button type="button" data-ink-tool="eraser" aria-pressed="false" title="擦除整条笔画">橡皮</button>
+                  <button type="button" id="inkUndo" aria-label="撤销上一操作，也可在画布两指轻点" title="两指轻点画布可撤销">撤销</button>
+                  <button type="button" id="inkRedo" aria-label="重做上一操作，也可在画布三指轻点" title="三指轻点画布可重做">重做</button>
+                </div>
+                <div class="ink-tools" role="group" aria-label="笔迹颜色">
+                  <button type="button" data-ink-color="#1c2420" class="ink-color is-active" style="--pen-color:#1c2420" aria-label="黑色" aria-pressed="true"></button>
+                  <button type="button" data-ink-color="#1f6652" class="ink-color" style="--pen-color:#1f6652" aria-label="绿色" aria-pressed="false"></button>
+                  <button type="button" data-ink-color="#a54337" class="ink-color" style="--pen-color:#a54337" aria-label="红色" aria-pressed="false"></button>
+                  <button type="button" data-ink-color="#3f6477" class="ink-color" style="--pen-color:#3f6477" aria-label="蓝色" aria-pressed="false"></button>
+                </div>
+                <label class="ink-width">粗细<select id="inkWidth"><option value="2">细</option><option value="3" selected>中</option><option value="6">粗</option></select></label>
+                <label class="ink-finger"><input type="checkbox" id="inkFinger" />手指书写</label>
+              </div>
+              <p class="ink-gesture-hint" id="inkGestureHint">单指或两指拖动纸面 · 两指轻点撤销 · 三指轻点重做</p>
+              <p class="ink-gesture-hint" id="inkOperationState" aria-live="polite"></p>
+              <div class="ink-pagebar">
+                <div class="ink-tools"><strong id="inkPageTitle">病史</strong><button type="button" id="inkPrev" aria-label="上一页">‹</button><span id="inkPageCount" aria-live="polite">第 1 / 1 页</span><button type="button" id="inkNext" aria-label="下一页">›</button></div>
+                <div class="ink-tools"><button type="button" id="inkAdd">＋ 续页</button><button type="button" id="inkBlank">＋ 空白页</button><button type="button" id="inkExport">导出图片</button></div>
+              </div>
+              <p class="sr-only" id="inkTemplateSummary"></p>
+              <div class="ink-stage" id="inkStage">
+                <div class="ink-paper" id="inkPaper">
+                  <canvas id="inkCanvas" aria-hidden="true"></canvas>
+                  <canvas id="inkLiveCanvas" aria-label="用 Apple Pencil 或开启手指书写，在此画布记录" aria-describedby="inkTemplateSummary" role="img"></canvas>
+                  <div class="ink-empty" id="inkEmpty" hidden>空白纸 · 自由记录<br /><small>上方栏目可另加模板页，手指可上下移动纸面</small></div>
+                </div>
+              </div>
+            </section>
+</div>
+  </div></div></section>
+<details id="legacyExtras" class="record-details legacy-extras" data-reveal-on-content data-legacy="true" hidden><summary>旧版补充记录<span class="detail-count"></span></summary><label class="record-row">
+                    <span>老师追问</span>
+                    <textarea data-field="teacherQuestions" rows="1" placeholder="问题 → 患者回答"></textarea>
+                  </label><label class="record-row">
+                    <span>伴随症状</span>
+                    <textarea data-field="associatedSymptoms" rows="1" placeholder="相关表现、重要阴性"></textarea>
+                  </label><label class="record-row">
+                    <span>望闻所见</span>
+                    <textarea data-field="firstImpression" rows="1" placeholder="面色、神态、体态、声音及突出表现"></textarea>
+                  </label><label class="record-row">
+                    <span>四诊问诊</span>
+                    <textarea data-field="dailyState" rows="1" placeholder="寒热、汗、饮食、口渴、睡眠、情志、二便、经带"></textarea>
+                  </label><label class="record-row">
+                    <span>舌象</span>
+                    <textarea data-field="tongue" rows="1" placeholder="舌质、苔、津液"></textarea>
+                  </label><label class="record-row">
+                    <span>脉象</span>
+                    <textarea data-field="pulse" rows="1" placeholder="脉象；自诊或老师所述"></textarea>
+                  </label><label class="record-row">
+                    <span>体格检查</span>
+                    <textarea data-field="physicalExam" rows="1" placeholder="生命体征、相关阳性与必要阴性体征"></textarea>
+                  </label><label class="record-row">
+                    <span>辅助检查</span>
+                    <textarea data-field="investigations" rows="1" placeholder="检查日期、项目及结果"></textarea>
+                  </label><label class="record-row">
+                    <span>面色皮肤</span>
+                    <textarea data-field="complexion" rows="1" placeholder="色泽、润燥、局部异常"></textarea>
+                  </label><label class="record-row">
+                    <span>神态精神</span>
+                    <textarea data-field="spirit" rows="1" placeholder="目光、反应、精神状态"></textarea>
+                  </label><label class="record-row">
+                    <span>形体步态</span>
+                    <textarea data-field="posture" rows="1" placeholder="体型、姿势、行动"></textarea>
+                  </label><label class="record-row">
+                    <span>声音气息</span>
+                    <textarea data-field="voiceBreath" rows="1" placeholder="语声、呼吸、气味"></textarea>
+                  </label><label class="record-row">
+                    <span>过敏史</span>
+                    <textarea data-field="allergies" rows="1" placeholder="药物／食物及反应；未询问可留空"></textarea>
+                  </label><label class="record-row">
+                    <span>核心病机</span>
+                    <textarea data-field="pathogenesis" rows="1" placeholder="老师指出的病因、病位、病性与变化"></textarea>
+                  </label><label class="record-row">
+                    <span>方名</span>
+                    <textarea data-field="formula" rows="1" placeholder="主方、合方"></textarea>
+                  </label><label class="record-row">
+                    <span>剂数与用法</span>
+                    <textarea data-field="medicationDirections" rows="1" placeholder="剂数、煎法、服法、疗程；按老师交代记录"></textarea>
+                  </label><label class="record-row">
+                    <span>老师解释</span>
+                    <textarea data-field="teacherExplanation" rows="1" placeholder="辨证、选方、加减的关键理由"></textarea>
+                  </label><label class="record-row">
+                    <span>西医诊断</span>
+                    <textarea data-field="westernDiagnosis" rows="1" placeholder="已说明的诊断、鉴别或待查问题"></textarea>
+                  </label><label class="record-row">
+                    <span>医嘱随访</span>
+                    <textarea data-field="followUpPlan" rows="1" placeholder="复查、复诊、调护及其他处理"></textarea>
+                  </label><label class="record-row">
+                    <span>四诊小结</span>
+                    <textarea data-field="evidenceSummary" rows="1" placeholder="支持与矛盾的证据"></textarea>
+                  </label><label class="record-row">
+                    <span>老师依据</span>
+                    <textarea data-field="teacherEvidence" rows="1" placeholder="老师点出的关键证据"></textarea>
+                  </label><label class="record-row">
+                    <span>方中结构</span>
+                    <textarea data-field="formulaStructure" rows="1" placeholder="基础方、药对、配伍"></textarea>
+                  </label><label class="record-row">
+                    <span>加减对应</span>
+                    <textarea data-field="modifications" rows="1" placeholder="加减用药 → 对应症状／病机"></textarea>
+                  </label><label class="record-row">
+                    <span>初步推测</span>
+                    <textarea data-field="initialInference" rows="1" placeholder="当时的假设与依据"></textarea>
+                  </label><label class="record-row">
+                    <span>想确认的点</span>
+                    <textarea data-field="initialQuestions" rows="1" placeholder="随后需要询问或检查什么"></textarea>
+                  </label><label class="record-row">
+                    <span>我的判断</span>
+                    <textarea data-field="studentDiagnosis" rows="1" placeholder="病名、主证／兼证"></textarea>
+                  </label><label class="record-row">
+                    <span>依据鉴别</span>
+                    <textarea data-field="studentReasoning" rows="1" placeholder="支持、反证、鉴别"></textarea>
+                  </label><label class="record-row">
+                    <span>向老师确认</span>
+                    <textarea data-field="pendingConfirmation" rows="1" placeholder="未明确的问题"></textarea>
+                  </label><label class="record-row">
+                    <span>判断差异</span>
+                    <textarea data-field="diagnosisGap" rows="1" placeholder="信息、证据权重、病机或方药理解的差异"></textarea>
+                  </label><label class="record-row">
+                    <span>一条收获</span>
+                    <textarea data-field="takeaway" rows="1" placeholder="本例最值得记住的内容"></textarea>
+                  </label><label class="record-row">
+                    <span>课后待查</span>
+                    <textarea data-field="studyTasks" rows="1" placeholder="知识点、资料或链接"></textarea>
+                  </label><label class="record-row">
+                    <span>自由笔记</span>
+                    <textarea data-field="obsidianNotes" rows="1" placeholder="链接、复盘与补充"></textarea>
+                  </label>            <section class="quick-capture card">
+              <div class="quick-capture-head">
+                <h3><label for="quickCaptureInput">随手记</label></h3>
+                <div class="capture-types" role="group" aria-label="记录类型">
+                  <button class="type-chip record is-active" data-type="record">记录</button>
+                  <button class="type-chip inference" data-type="inference">推测</button>
+                  <button class="type-chip pending" data-type="pending">待确认</button>
+                </div>
+              </div>
+              <div class="capture-input-row">
+                <textarea
+                  id="quickCaptureInput"
+                  rows="1"
+                  placeholder="先记关键原话，稍后整理"
+                ></textarea>
+                <button class="button dark" id="addCaptureButton">记下</button>
+              </div>
+              <div class="capture-feed" id="captureFeed"></div>
+            </section>
+
+<button type="button" id="generateReviewButton" hidden>生成复盘提示</button><div id="completionChecklist" hidden></div></details></form>
+
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <dialog class="modal comparison-modal" id="compareModal" aria-labelledby="compareTitle">
+      <div class="modal-card">
+        <div class="modal-head"><div><p class="eyebrow">历次就诊</p><h2 id="compareTitle">前后病例对照核查</h2></div><button type="button" class="icon-button" id="closeCompareButton" aria-label="关闭对照">×</button></div>
+        <div class="comparison-picker">
+          <label>查找对照记录<input type="search" id="compareSearch" placeholder="患者编号、姓名或病例编号" /></label>
+          <label>对照哪一次<select id="compareSelect" aria-label="选择对照病例"></select></label>
+        </div>
+        <div class="comparison-meta"><p id="compareIdentity" role="status"></p><button type="button" class="button secondary compact" id="linkPatientButton">确认同一患者并关联</button></div>
+        <label class="comparison-filter"><input type="checkbox" id="compareOnlyChanges" />只看内容不同的栏目</label>
+        <p class="comparison-hint">逐项核查原始记录；空白表示未记录，文字不同不代表病情好转或恶化。</p>
+        <div id="comparisonContent"></div>
+      </div>
+    </dialog>
+
+    <dialog class="modal rx-image-modal" id="rxImageModal"><form method="dialog" class="modal-card"><div class="modal-head"><h2>方药图片</h2><button class="icon-button" aria-label="关闭图片">×</button></div><img id="rxImageLarge" alt="放大方药图片" /></form></dialog>
+    <dialog class="modal" id="exportModal">
+      <form method="dialog" class="modal-card">
+        <div class="modal-head">
+          <div>
+            <p class="eyebrow">数据管理</p>
+            <h2>备份与导出</h2>
+          </div>
+          <button class="icon-button" value="cancel" aria-label="关闭">×</button>
+        </div>
+        <p class="modal-copy">数据默认只保存在这个浏览器中。更换设备或清理浏览器数据前，请导出 JSON 备份。</p>
+        <div class="export-options">
+          <button type="button" class="export-option" id="exportJsonButton">
+            <span class="export-icon">{ }</span>
+            <span><strong>导出全部 JSON</strong><small>完整备份文字、手写页与处方图片</small></span>
+          </button>
+          <button type="button" class="export-option" id="exportMarkdownButton">
+            <span class="export-icon">M↓</span>
+            <span><strong>导出当前笔记</strong><small>文字为 Markdown；包含手写及处方图片，可放入 Obsidian</small></span>
+          </button>
+          <label class="export-option file-option">
+            <span class="export-icon">↑</span>
+            <span><strong>导入 JSON 备份</strong><small>合并有效病例，不覆盖同编号记录</small></span>
+            <input type="file" id="importJsonInput" accept="application/json,.json" />
+          </label>
+        </div>
+        <div class="privacy-note">
+          <strong>隐私边界</strong>
+          <p>姓名为可选项。备份包含填写的姓名与病例内容，请自行妥善保存。本工具用于跟诊学习。</p>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog class="modal" id="installModal">
+      <form method="dialog" class="modal-card">
+        <div class="modal-head"><h2>在 iPad 上使用</h2><button class="icon-button" value="close" aria-label="关闭">×</button></div>
+        <ol class="install-steps">
+          <li>用 iPad 的 Safari 打开当前地址并登录。</li>
+          <li>点“共享”→“添加到主屏幕”；如有“作为网页 App 打开”，保持开启。</li>
+          <li>从主屏幕打开“诊间”，联网等待“离线可用”。之后可在本机离线记录。</li>
+        </ol>
+        <p class="modal-copy">原浏览器已有病例时，先导出 JSON，再在主屏幕 App 导入一次。文字和手写页会一起迁移。</p>
+        <p class="modal-copy">连接 Obsidian 时，请添加 Mac 连接程序的私人 HTTPS 地址。Mac 在线并运行连接程序时才能同步到笔记库。</p>
+        <button class="button primary" value="close">知道了</button>
+      </form>
+    </dialog>
+
+    <div class="toast-region" id="toastRegion" aria-live="polite"></div>
+
+    <script src="record-store.js" defer></script>
+    <script src="ink-core.js" defer></script>
+    <script src="ink-ui.js" defer></script>
+    <script src="note-zip.js" defer></script>
+    <script src="prescription-ui.js" defer></script>
+    <script src="app.js" defer></script>
+  </body>
+</html>

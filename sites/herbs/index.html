@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="用六种知识组织轴浏览中药点、线、面关系的交互式环状知识图谱。"
+    />
+    <meta name="theme-color" content="#123f35" />
+    <meta property="og:title" content="本草环图 · 中医知识可视化" />
+    <meta
+      property="og:description"
+      content="面向手机和电脑的中药点线面知识图谱，可拖动、缩放、搜索和点击查看路径。"
+    />
+    <meta
+      property="og:image"
+      content="https://cobeeeee-hub.github.io/gallery/covers/herbs.webp"
+    />
+    <meta property="og:image:width" content="1536" />
+    <meta property="og:image:height" content="1024" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="本草环图 · 中医知识可视化" />
+    <meta
+      name="twitter:description"
+      content="六种观察轴下的中药点、线、面交互式知识图谱。"
+    />
+    <meta
+      name="twitter:image"
+      content="https://cobeeeee-hub.github.io/gallery/covers/herbs.webp"
+    />
+    <title>本草环图 · 中医知识可视化</title>
+    <link rel="stylesheet" href="./styles.css?v=20260907-focus" />
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="app-header">
+        <a class="brand" href="#" aria-label="返回首页">
+          <span class="brand-mark" aria-hidden="true">
+            <i></i><i></i><i></i>
+          </span>
+          <span>
+            <strong>本草环图</strong>
+            <small>中药点 · 线 · 面知识图谱</small>
+          </span>
+        </a>
+        <p class="interaction-note">拖动浏览 · 滚轮/双指缩放 · 点击节点看详情</p>
+      </header>
+
+      <main>
+        <nav class="axis-nav" id="axisNav" aria-label="知识组织轴"></nav>
+
+        <section class="workspace" id="graphWorkspace">
+          <section class="graph-stage">
+            <div class="graph-toolbar">
+              <div class="graph-heading">
+                <p class="graph-kicker" id="graphKicker"></p>
+                <h1 id="graphTitle"></h1>
+              </div>
+              <div class="toolbar-actions">
+                <button class="tool-button focus-back-button" id="focusBackButton" type="button" hidden>
+                  ← 返回配伍总览
+                </button>
+                <div class="point-search">
+                  <label class="sr-only" for="pointSearch">定位知识点</label>
+                  <div class="search-control">
+                    <input id="pointSearch" type="search" placeholder="搜索药物或关系" />
+                    <button id="clearSearch" type="button" aria-label="清空搜索">×</button>
+                  </div>
+                </div>
+                <div class="zoom-controls" aria-label="图谱缩放控制">
+                  <button class="tool-button zoom-button" id="zoomOutButton" type="button" aria-label="缩小图谱">
+                    −
+                  </button>
+                  <span id="zoomLevel" aria-live="polite">100%</span>
+                  <button class="tool-button zoom-button" id="zoomInButton" type="button" aria-label="放大图谱">
+                    ＋
+                  </button>
+                </div>
+                <button class="tool-button" id="resetButton" type="button">
+                  复位
+                </button>
+              </div>
+            </div>
+            <p class="search-result" id="searchResult" aria-live="polite" hidden></p>
+
+            <div class="graph-layout">
+              <div class="graph-canvas-wrap">
+                <div class="mobile-hint" aria-hidden="true">单指拖动 · 双指缩放 · 点节点看详情</div>
+                <svg
+                  id="knowledgeGraph"
+                  class="knowledge-graph"
+                  viewBox="0 0 940 820"
+                  role="img"
+                  aria-labelledby="graphTitle graphDescription"
+                ></svg>
+                <p class="sr-only" id="graphDescription">
+                  点击节点查看详情，拖动画布平移，滚轮缩放。
+                </p>
+                <div class="ring-legend" id="ringLegend"></div>
+              </div>
+
+              <aside class="detail-card" id="detailCard" aria-live="polite">
+                <div class="detail-topline">
+                  <span id="detailType">中心点</span>
+                  <span id="detailCode">CORE</span>
+                </div>
+                <h3 id="detailTitle"></h3>
+                <p class="detail-summary" id="detailSummary"></p>
+                <dl id="detailFacts"></dl>
+                <div class="detail-path">
+                  <span>当前路径</span>
+                  <p id="detailPath"></p>
+                </div>
+                <button
+                  class="detail-action"
+                  id="allRelationsButton"
+                  type="button"
+                  aria-pressed="false"
+                  hidden
+                >
+                  查看该药全部关系
+                </button>
+              </aside>
+            </div>
+          </section>
+        </section>
+      </main>
+    </div>
+
+    <script src="./data.js"></script>
+    <script src="./hierarchy-data.js"></script>
+    <script src="./pairing-data.js"></script>
+    <script src="./focus-interaction.js?v=20260907-focus"></script>
+    <script src="./app.js?v=20260907-focus"></script>
+  </body>
+</html>

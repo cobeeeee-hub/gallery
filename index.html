@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Qjs · 网站作品集</title>
+<meta name="description" content="从中医药图谱到网球笔记，Qjs 的 2026 年个人网站作品集。">
+<link rel="icon" href="mark.svg">
+<link rel="stylesheet" href="main.css">
+<script defer src="archive.js?v=qjs2"></script>
+</head>
+<body>
+<header id="top"><div class="wrap topbar">
+<a class="identity" href="#home"><img src="mark.svg" alt="">Qjs</a>
+<nav><a href="#home" id="homeLink">作品集</a><a href="#files" id="filesLink">项目线索</a><button id="about">关于</button></nav>
+</div></header>
+<main class="wrap" id="catalog">
+<div class="intro"><h1>网站作品集<sup id="total"></sup></h1><span class="edition">WEB ARCHIVE <i></i> 2026</span></div>
+<div class="tools">
+<div class="filters" id="filters" aria-label="按主题筛选"></div>
+<div class="actions">
+<label class="search"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><input type="search" aria-label="搜索作品" placeholder="搜索作品" id="search"><kbd>/</kbd></label>
+<div class="modes"><button aria-label="网格视图" data-mode="grid" title="网格视图"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></button><button aria-label="列表视图" title="列表视图" data-mode="list"><svg viewBox="0 0 24 24"><path d="M8 5h13M8 12h13M8 19h13M3 5h.5M3 12h.5M3 19h.5"/></svg></button></div>
+</div>
+</div>
+<div id="results" aria-live="polite" class="sr"></div>
+<div id="works"></div>
+<div id="empty" hidden>没有找到匹配的作品。<button class="txt" id="reset">清除筛选</button></div>
+</main>
+<main class="wrap" id="files" hidden>
+<div class="intro"><h1>项目线索<sup>03</sup></h1></div>
+<p class="lead">这三项只找到了项目记录，还缺可以运行的网页文件或网址。</p>
+<section><small>离线版 · 中医药</small><h2>中药逻辑链 · 3D 图谱</h2><p>把 Obsidian 中的药物、功效、证候和引用连成立体网络。旧首页记录了旋转、缩放、搜索和点选笔记的功能。</p><p>与《点线面》分属两个项目，旧首页将它标为离线版。</p></section>
+<section><small>寒假教学项目 · 对应关系待核实</small><h2>常用药对与角药</h2><p>1 月的记录涉及学习通中药学图谱，2 月的整理稿以“常用药对”为根节点，串联施今墨对药和谢海洲角药。尚未确认它们与老师那版网站的对应关系。</p></section>
+<section><small>本地原型 · 运动</small><h2>疲劳监控</h2><p>用可穿戴设备的数据估计训练疲劳与恢复状态，通过交互图表查看变化。旧首页将其标记为本地原型。</p></section>
+<p class="lead"><a href="#home" class="txt">返回作品集</a></p>
+</main>
+<footer class="wrap" id="foot"><span>© 2026 Qjs</span><button id="backTop">回到顶部</button></footer>
+<main id="viewer" hidden>
+<div class="rail">
+<a href="#home" id="back"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>作品集</a>
+<strong id="subtitle"></strong>
+<div><button id="info" title="作品介绍">介绍</button><a id="original" target="_blank" rel="noopener noreferrer">单独打开</a><button id="next" title="下一件作品">下一件</button></div>
+</div>
+<div id="frame"></div>
+</main>
+<dialog id="dialog"><form method="dialog"><button class="close" aria-label="关闭"><svg viewBox="0 0 24 24"><path d="M5 5L19 19M5 19L19 5"/></svg></button></form><div id="body"></div></dialog>
+</body></html>
